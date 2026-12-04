@@ -13,6 +13,7 @@
   peer range, closed option defaults, close hooks with `this.destroy`
   and the `SENECA_DEP_*` warnings. The 4.0.0-rc5 work-arounds are
   removed, and the examples use `await seneca.ready()`.
+* The repository has an `.nvmrc` that selects Node.js 24.
 
 ## 2.1.0 2026-10-07
 
