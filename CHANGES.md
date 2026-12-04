@@ -1,7 +1,8 @@
 ## 3.0.0 2026-11-20
 
 * Seneca 4: the peer dependency is `seneca` `^4.0.0`. Seneca 3 users stay
-  on `@seneca/cache-test@2`. The test cases are unchanged.
+  on `@seneca/cache-test@2`. The test cases are the same; their checks
+  are now strict (see below).
 * Node.js 24 or later (`engines.node` `>=24`).
 * 2.1.0 was not published. Its changes, listed in the 2.1.0 entry below,
   are part of 3.0.0, among them failures reported through the completion
@@ -13,6 +14,17 @@
   peer range, closed option defaults, close hooks with `this.destroy`
   and the `SENECA_DEP_*` warnings. The 4.0.0-rc5 work-arounds are
   removed, and the examples use `await seneca.ready()`.
+* The repository has an `.nvmrc` that selects Node.js 24.
+* Breaking: the cases check the replies with `node:assert/strict`
+  instead of the loose `assert.equal`. A reply must have the stored
+  value with its type: `'1'`, `2`, `6` and `3`, and exactly `false` for
+  `cmd:incr` on an unknown key. Before, `'6'` passed for `6`, and `0` or
+  `''` passed for `false`. `@seneca/cache`, `@seneca/redis-cache` and
+  `@seneca/memcached-cache` already reply with these types, so their
+  results are the same. A missing key may still reply `null` or
+  `undefined`. The repository's own tests also use
+  `node:assert/strict`. The documentation describes the strict checks
+  and shows the new failure output.
 
 ## 2.1.0 2026-10-07
 

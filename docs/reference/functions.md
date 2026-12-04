@@ -42,7 +42,7 @@ What it does, in order:
 3. Runs the fifteen cases listed in [Cases in order](messages.md#cases-in-order)
    one after the other, with `async.series`. Each case sends one or more
    `role:cache` messages with `seneca.act` and checks the replies with
-   the Node.js `assert` module. The first failing case stops the run.
+   `node:assert/strict`. The first failing case stops the run.
 4. Calls `done`.
 
 It does not close the instance. The caller closes it, usually in the
@@ -111,4 +111,4 @@ well as to the harness. Consequences:
 | Package | Used for |
 | ------- | -------- |
 | `async` (3.x) | `async.series` runs the cases one after the other. |
-| `assert` (Node.js core) | The assertions. |
+| `node:assert/strict` (Node.js core) | The assertions. |

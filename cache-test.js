@@ -8,7 +8,7 @@
 // cases send `role:cache` messages and assert on the replies. The instance is
 // not closed; the caller closes it.
 
-var Assert = require('assert')
+var Assert = require('node:assert/strict')
 
 var Async = require('async')
 
