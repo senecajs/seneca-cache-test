@@ -308,7 +308,10 @@ Run the test again (paths shortened):
 
 test at cache.test.js:16:1
 ✖ standard cache tests (177.826855ms)
-  AssertionError [ERR_ASSERTION]: cache-test basictest/incr1: null == false
+  AssertionError [ERR_ASSERTION]: cache-test basictest/incr1: Expected values to be strictly equal:
+
+  null !== false
+
       at node_modules/@seneca/cache-test/cache-test.js:139:24
       at check (node_modules/@seneca/cache-test/cache-test.js:287:5)
       at Seneca.<anonymous> (node_modules/@seneca/cache-test/cache-test.js:138:15)
@@ -323,7 +326,7 @@ test at cache.test.js:16:1
     code: 'ERR_ASSERTION',
     actual: null,
     expected: false,
-    operator: '==',
+    operator: 'strictEqual',
     diff: 'simple',
     cache_test_case: 'basictest/incr1'
   }
@@ -334,7 +337,7 @@ How to read it:
 * `cache_test_case: 'basictest/incr1'` names the failing case. The
   [Cases in order](../reference/messages.md#cases-in-order) table says
   that `incr1` sends `cmd:incr` for a key that was never set and expects
-  `reply.value == false`.
+  `reply.value === false`.
 * `actual: null, expected: false` is the check that failed, with the
   value your plugin replied.
 * The stack frame `mem-cache.js:62:35` points at the line in your plugin

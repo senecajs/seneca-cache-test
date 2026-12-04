@@ -68,10 +68,13 @@ cases `delete3` and `clear` check this precisely; `delete0` and
 `delete1` only require a falsy value, which is why a plugin can pass the
 early cases and fail the later ones.
 
-**Loose equality.** The checks use `assert.equal`, which compares with
-`==`. A backend that stores everything as strings (Redis) replies `'6'`
-where an in-memory cache replies `6`; both are correct for a cache, and
-both pass.
+**Strict equality.** The checks use `node:assert/strict`, so a reply
+must have the stored value with its type: the string `'1'`, the number
+`2`, and the number `6` after an increment. A backend that stores
+strings converts them back, as the Redis plugin does with JSON and the
+memcached plugin with its numeric flag. Where the protocol accepts more
+than one value, the case says so explicitly: a missing key may reply
+`null` or `undefined` (`null == value`).
 
 **Random keys.** Each run generates its own keys, so the cases can run
 against a shared cache server and two runs do not interfere, except
@@ -93,7 +96,8 @@ caller installed.
 
 The function waits for `seneca.ready(callback)`, then runs fifteen named
 cases in sequence with `async.series`. Each case sends one or more
-messages with `seneca.act` and checks the replies with Node.js `assert`.
+messages with `seneca.act` and checks the replies with
+`node:assert/strict`.
 The first failure ends the run.
 
 Three details make failures diagnosable:

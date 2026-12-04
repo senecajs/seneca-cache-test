@@ -10,11 +10,11 @@ uses it with Seneca's `act_not_found` error.
 
 ## How replies are checked
 
-The cases use the Node.js `assert` module:
+The cases use `node:assert/strict`:
 
 | Check | Meaning |
 | ----- | ------- |
-| `assert.equal(a, b)` | loose equality (`==`): `'1' == 1` passes, `null == false` fails, `null == undefined` passes |
+| `assert.equal(a, b)` | strict equality (`===`): the value and its type must match, so `'1'` and `1` differ, and so do `null`, `undefined` and `false` |
 | `assert.ok(x)` | `x` is truthy |
 | `assert.ok(!x)` | `x` is falsy (`false`, `0`, `''`, `null`, `undefined`) |
 | `assert.ok(null == x)` | `x` is `null` or `undefined` |
@@ -49,7 +49,7 @@ Read a value.
 | | |
 | - | - |
 | Parameters | `key` (string) |
-| Expected reply | an object whose `value` property is the stored value. For an unknown or deleted key, `value` must be `null` or `undefined` (the cases `delete3` and `clear` check `null == value`; `{ value: false }` fails them). |
+| Expected reply | an object whose `value` property is the stored value, with its type. For an unknown or deleted key, `value` must be `null` or `undefined` (the cases `delete3` and `clear` check `null == value`; `{ value: false }` fails them). |
 | Cases | `get0`, `refuse_existing0`, `delete0`, `delete1`, `delete3`, `clear` |
 
 ## `role:cache,cmd:add`
@@ -79,7 +79,7 @@ Add `val` to a numeric value.
 | | |
 | - | - |
 | Parameters | `key` (string), `val` (number) |
-| Expected reply | an object whose `value` property is the new value (`2 + 4` gives `{ value: 6 }`). For an unknown key, `{ value: false }` (loose equality with `false`: `0` would also pass, `null` and `undefined` do not). For `0 + 1` the case only requires a truthy reply. |
+| Expected reply | an object whose `value` property is the new value (`2 + 4` gives `{ value: 6 }`). For an unknown key, `{ value: false }` (exactly `false`: `0`, `null` and `undefined` fail). For `0 + 1` the case only requires a truthy reply. |
 | Cases | `incr0`, `incr1`, `val0` |
 
 ## `role:cache,cmd:decr`
@@ -121,14 +121,14 @@ expected) or when a check fails; the run stops at the first failure.
 | Case | Messages sent | Checks |
 | ---- | ------------- | ------ |
 | `init0` | `cmd:delete {key: ka}`, `cmd:delete {key: kb}`, `cmd:delete {key: kc}` | no error |
-| `set0` | `cmd:set {key: ka, val: '1'}` | `reply.key == ka` |
-| `set_c` | `cmd:set {key: kc, val: '3'}` | `reply.key == kc` |
-| `get0` | `cmd:get {key: ka}` | `reply.value == '1'` |
-| `add0` | `cmd:add {key: kb, val: 2}` | `reply.key == kb` |
-| `refuse_existing0` | `cmd:add {key: kb, val: 'something'}`, then `cmd:get {key: kb}` | the add replies with an error; `reply.value == 2` |
-| `incr0` | `cmd:incr {key: kb, val: 4}` | `reply.value == 6` |
-| `incr1` | `cmd:incr {key: kq, val: 1}` (unknown key) | `reply.value == false` |
-| `decr0` | `cmd:decr {key: kb, val: 3}` | `reply.value == 3` |
+| `set0` | `cmd:set {key: ka, val: '1'}` | `reply.key === ka` |
+| `set_c` | `cmd:set {key: kc, val: '3'}` | `reply.key === kc` |
+| `get0` | `cmd:get {key: ka}` | `reply.value === '1'` |
+| `add0` | `cmd:add {key: kb, val: 2}` | `reply.key === kb` |
+| `refuse_existing0` | `cmd:add {key: kb, val: 'something'}`, then `cmd:get {key: kb}` | the add replies with an error; `reply.value === 2` |
+| `incr0` | `cmd:incr {key: kb, val: 4}` | `reply.value === 6` |
+| `incr1` | `cmd:incr {key: kq, val: 1}` (unknown key) | `reply.value === false` |
+| `decr0` | `cmd:decr {key: kb, val: 3}` | `reply.value === 3` |
 | `val0` | `cmd:set {key: kz, val: 0}`, then `cmd:incr {key: kz, val: 1}` | both replies truthy |
 | `delete0` | `cmd:delete {key: ka}`, then `cmd:get {key: ka}` | delete reply truthy; `!reply.value` |
 | `delete1` | `cmd:delete {key: kb}`, then `cmd:get {key: kb}` | delete reply truthy; `!reply.value` |

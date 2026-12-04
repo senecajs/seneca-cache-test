@@ -15,12 +15,15 @@ four kinds. The examples are real output from Seneca 4.
 A check failed (`code: 'ERR_ASSERTION'`, with `actual` and `expected`):
 
 ```
-AssertionError [ERR_ASSERTION]: cache-test basictest/incr1: null == false
+AssertionError [ERR_ASSERTION]: cache-test basictest/incr1: Expected values to be strictly equal:
+
+null !== false
+
     ...
   code: 'ERR_ASSERTION',
   actual: null,
   expected: false,
-  operator: '==',
+  operator: 'strictEqual',
   cache_test_case: 'basictest/incr1'
 ```
 
@@ -84,11 +87,11 @@ comes out, so you can see what the action received and what it replied.
 | `init0`, `act_not_found` | no action for `cmd:delete` | The plugin is not loaded on the instance passed to `basictest`, or a pattern is missing. Load it with `seneca.use(plugin)` before calling `basictest`; add all eight patterns. |
 | `set0`, `result_not_objarr` | `responded with result that was not an object` | `cmd:set` replies with the key as a string. Reply `{ key: msg.key }`. |
 | `get0`, `TypeError` | `Cannot read properties of null` | `cmd:get` replies `null`. Reply `{ value: undefined }` (or `{}`) for a missing key. |
-| `get0`, `'1' == 1` style mismatch | `actual` has the right digits but a different type | Passes: the checks use loose equality, so a cache that stores strings is fine. If it fails, the value was transformed (for example JSON encoded twice). |
+| `get0`, `1 !== '1'` | `actual` has the right digits but a different type | The checks use strict equality, so `get` must reply the value with the type it was stored with. A backend that stores strings converts them back, for example by storing JSON. |
 | `refuse_existing0` | `cmd:add replied without an error for an existing key` | `cmd:add` overwrote or ignored the existing key. Reply with an error when the key exists, and leave the value unchanged. |
-| `refuse_existing0`, `2 == 'something'` | the add was refused but the value changed | The error was replied after the write. Check existence before writing. |
-| `incr1`, `null == false` | `cmd:incr` on an unknown key replies `null` or `undefined` | Reply `{ value: false }` when the key does not exist. |
-| `incr0`, `'24' == 6` | string concatenation | The stored value is a string and `+` concatenated. Convert to a number before adding. |
+| `refuse_existing0`, `'something' !== 2` | the add was refused but the value changed | The error was replied after the write. Check existence before writing. |
+| `incr1`, `null !== false` | `cmd:incr` on an unknown key replies `null` or `undefined` | Reply `{ value: false }` when the key does not exist. |
+| `incr0`, `'24' !== 6` | string concatenation | The stored value is a string and `+` concatenated. Convert to a number before adding. |
 | `delete3` or `clear`, `null == false` fails | `cmd:get` replies `{ value: false }` for a missing key | After `delete` and after `clear`, `get` must reply `value` `null` or `undefined`. |
 | `clear`, `action_timeout` | the run stalls for 22 seconds, then fails | `cmd:clear` never calls `reply()`. Call `reply()` when the flush completes. |
 | `native0` | `undefined` or `null` reply | `get:native` must reply with the cache object or client (truthy). |
