@@ -146,7 +146,7 @@ Copyright (c) 2014-2026 Richard Rodger and other contributors;
 Licensed under [MIT][].
 
 [Seneca.js]: https://senecajs.org
-[seneca-docs]: https://github.com/senecajs/seneca/blob/master/docs/README.md
+[seneca-docs]: https://github.com/senecajs/seneca/blob/main/docs/README.md
 [MIT]: ./LICENSE
 [Senecajs org]: https://github.com/senecajs/
 [github issue]: https://github.com/senecajs/seneca-cache-test/issues
